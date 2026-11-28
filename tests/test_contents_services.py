@@ -19,6 +19,7 @@ from custom_components.poste_italiane.const import (
 )
 from custom_components.poste_italiane.contents import CONTENTS_STORE_MAX_CODES
 from custom_components.poste_italiane.coordinator import PosteItalianeCoordinator
+from custom_components.poste_italiane.services import async_setup_services
 
 from .payloads import ACTIVE_CODE, DELIVERED_CODE, active_sample, delivered_sample
 
@@ -252,6 +253,38 @@ async def test_untrack_parcel_works_when_the_entry_is_not_loaded(hass):
     assert entry.options[CONF_PARCELS] == []
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
     await hass.async_block_till_done()
+
+
+async def test_untrack_forgets_the_contents_when_the_entry_is_not_loaded(
+    hass, hass_storage
+):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    await _call(
+        hass,
+        "update_contents",
+        {CONF_TRACKING_CODE: ACTIVE_CODE, "contents": "Running shoes"},
+    )
+    store = entry.runtime_data.coordinator.contents_store
+    await store._store.async_save(store._data_to_save())
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    # Unloading removes the actions; register them again to reach the entry.
+    async_setup_services(hass)
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+    await _call(hass, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+
+    assert entry.options[CONF_PARCELS] == []
+    assert hass_storage[STORE_KEY % entry.entry_id]["data"] == {"by_code": {}}
+
+    entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    with patch(f"{CLIENT}.async_get_parcel", new=AsyncMock(side_effect=_sample)):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    await _call(hass, "track_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+
+    assert _contents(entry, ACTIVE_CODE) is None
 
 
 async def test_the_store_drops_the_oldest_code_past_the_cap(hass):
