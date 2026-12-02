@@ -47,6 +47,7 @@ A custom Home Assistant integration that tracks [Poste Italiane](https://www.pos
 - A Poste Italiane parcel and its tracking code (from the shipping
   confirmation email or the missed-delivery card) — no account needed
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -61,6 +62,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/poste_italiane` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
