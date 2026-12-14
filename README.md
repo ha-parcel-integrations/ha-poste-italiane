@@ -185,7 +185,7 @@ logger:
 
 ## Troubleshooting
 
-- **A parcel shows `unknown`** — the code may not be known yet, or Poste Italiane reported a status that this pre-1.0 integration has not mapped. A previously known parcel is retained during an intermittent empty response.
+- **A parcel shows `unknown`** — the code may not be known yet, or Poste Italiane reported a status that this integration has not mapped. A previously known parcel is retained during an intermittent empty response.
 - **A status logs "Unrecognised Poste Italiane status"** — please [open an issue](https://github.com/ha-parcel-integrations/ha-poste-italiane/issues/new?template=unrecognised_status.yml) with the logged line so the mapping can be extended.
 
 ## Related integrations
