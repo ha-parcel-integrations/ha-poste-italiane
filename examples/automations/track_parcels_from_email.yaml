@@ -34,11 +34,14 @@ variables:
   subject: "{{ trigger.event.data.subject | default('') }}"
   body: "{{ trigger.event.data.text | default('') }}"
   content: "{{ subject ~ ' ' ~ body }}"
-  # Confirmed formats do not share a safe common prefix. This broad local
-  # matcher is intentionally constrained by the mail's sender/keyword gate.
+  # Confirmed formats do not share a common prefix, so a code is: only in
+  # mails from Poste/SDA, 11-40 uppercase letters and digits, at least one
+  # letter and at least 8 digits. A looser pattern matches ordinary words
+  # ("spedizione") and registers each of them as a parcel; an all-digit one
+  # matches the VAT number in the footer. Anything else goes to the AI branch.
   poste_italiane_codes: >-
-    {{ content | regex_findall('(?<![0-9A-Za-z])[0-9A-Za-z]{6,40}(?![0-9A-Za-z])')
-       | unique | list }}
+    {{ (content | regex_findall('(?<![0-9A-Za-z])(?=[0-9A-Z]*[A-Z])(?=(?:[A-Z]*[0-9]){8})[0-9A-Z]{11,40}(?![0-9A-Za-z])')
+       | unique | list) if ('poste' in sender or 'sda.it' in sender) else [] }}
   # Keyword gate for the AI fallback — localise to your language(s).
   is_parcel_mail: >-
     {{ content | lower is search('package|shipped|out for delivery|track|shipment|delivery') }}
