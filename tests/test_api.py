@@ -46,6 +46,11 @@ async def test_get_parcel_returns_parcel_on_success():
     assert (
         session.post.call_args.kwargs["headers"]["Referer"] == "https://www.poste.it/"
     )
+    # Azure Front Door answers 403 unless the User-Agent looks like a browser's.
+    user_agent = session.post.call_args.kwargs["headers"]["User-Agent"]
+    assert user_agent.startswith("Mozilla/5.0 (")
+    assert "AppleWebKit/" in user_agent
+    assert user_agent.endswith(" ha-poste-italiane")
 
 
 async def test_get_parcel_returns_none_when_not_found():
