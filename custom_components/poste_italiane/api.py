@@ -58,6 +58,7 @@ class PosteItalianeApiClient:
             "Referer": "https://www.poste.it/",
             # Poste's front door (Azure) answers 403 to any User-Agent that does
             # not look like a browser's; the suffix still says who is calling.
+            # suite: allow browser user-agent (answers 403 to Home Assistant's own)
             "User-Agent": (
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                 "(KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 "
