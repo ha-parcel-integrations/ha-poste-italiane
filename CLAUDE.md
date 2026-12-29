@@ -40,6 +40,12 @@ This repo follows it exactly.
 
 ## Carrier-specific notes
 
+**The `User-Agent` must look like a browser's.** Since 2026-12-26 the Azure
+Front Door in front of the endpoint answers 403 ("The request is blocked") to
+any other value, including the integration's old self-describing one and Home
+Assistant's default. The browser string ends in `ha-poste-italiane`, so the
+caller is still identified.
+
 This is an account-less, public tracking-code integration. It polls one code
 per request and retains the last successful parcel when the carrier briefly
 answers that a previously known code cannot be found. Its public response has no
